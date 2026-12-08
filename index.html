@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Your Name – Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#000000; --surface:#111111; --ink:#ffffff; --muted:#d2d2d2; --line:#333333; --accent:#ffffff; --accent-ink:#000000; --frame:#000000;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;background-color:#000;background-image:linear-gradient(to right,#1f1f1f 0%,#000000 100%);color:var(--ink);font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;margin:0;line-height:1.02;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.nav-in{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;gap:8px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nav b{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
+.nav a{display:block;padding:6px 12px;border-radius:99px;text-decoration:none;font-size:14px;font-weight:500;color:var(--muted)}
+.nav a:hover,.nav a.on{background:var(--ink);color:var(--bg)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.hero{padding:clamp(56px,10vw,130px) 0 clamp(40px,6vw,80px)}
+.hero h1{font-size:clamp(52px,11vw,150px);font-weight:800}
+.hero p{max-width:34ch;margin:28px 0 0;font-size:clamp(18px,2vw,22px);color:var(--muted)}
+
+.era{border-top:2px solid var(--ink);padding:clamp(36px,6vw,72px) 0 clamp(48px,8vw,100px)}
+.era-head{display:flex;align-items:baseline;gap:16px 32px;flex-wrap:wrap;margin-bottom:clamp(28px,5vw,56px)}
+.era-head h2{font-size:clamp(48px,9vw,120px);font-weight:800;font-variant-numeric:tabular-nums}
+.era-head p{margin:0;color:var(--muted);max-width:40ch}
+
+.project{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line);align-items:center}
+.project:first-of-type{border-top:0;padding-top:0}
+.project h3{font-size:clamp(30px,4vw,48px);font-weight:700}
+.sub{margin:12px 0 0;font-size:16px;font-weight:600;color:var(--accent)}
+.desc{margin:16px 0 0;font-size:15.5px;color:var(--muted);max-width:52ch}
+.tags{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tags li{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 13px;font-size:13.5px;font-weight:500}
+
+.video{position:relative;aspect-ratio:16/9;background:var(--frame);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.video .empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:#9aa3b2;font-size:14px;padding:16px}
+.video .empty svg{margin:0 auto;opacity:.7}
+.watch{display:inline-block;margin-top:10px;font-size:14px;font-weight:500;color:var(--muted)}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.picker button{font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:4px 14px;cursor:pointer}
+.picker button:hover{border-color:var(--ink)}
+.desc a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.navr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang{display:flex;gap:4px}
+.lang button{font:inherit;font-size:13.5px;font-weight:500;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer}
+.lang button:hover{border-color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.picker button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+footer{border-top:2px solid var(--ink);padding:48px 0 72px}
+footer h2{font-size:clamp(34px,6vw,72px);font-weight:800}
+footer p{margin:16px 0 0;color:var(--muted)}
+footer a.btn{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-weight:600;text-decoration:none}
+
+@media (min-width:821px){
+  .project:nth-child(even) > :last-child{order:-1}
+}
+#eras{border-top:2px solid var(--ink);padding:clamp(36px,6vw,72px) 0 clamp(40px,6vw,80px)}
+@media (max-width:820px){
+  .project{grid-template-columns:1fr}
+  .project > :last-child{order:-1}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <b id="navName">Your Name</b>
+    <div class="navr"><a id="navContact" href="#contact">Contact</a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="es">Español</button><button type="button" data-l="en">English</button></div></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 id="heroName">Your Name</h1>
+    <p id="heroLine">Video editor. A one-line description of what you do and who you do it for.</p>
+  </section>
+  <div id="eras"></div>
+  <footer id="contact">
+    <h2 id="contactTitle">Let’s work together</h2>
+    <p id="contactLine">Tell people what you’re open to and how to reach you.</p>
+    <a class="btn" id="contactBtn" href="mailto:you@example.com">you@example.com</a>
+  </footer>
+</main>
+
+<script>
+/* =====================================================================
+   EDIT THIS BLOCK. Everything on the page is built from it.
+   - Add or remove projects by copying a { ... } block in the PROJECTS list.
+   - Projects appear in order, alternating video on the right, then left.
+   - video: paste a YouTube or Vimeo link (or a direct .mp4 link).
+   - tags: any words you like, e.g. "Motion Graphics", "Editing".
+   ===================================================================== */
+const SITE = {
+  name: "Manuel Alanis",
+  tagline: "Lifelong producer and creator",
+  contactLine: "Reach out about video editing, motion graphics, or content creation.",
+  email: "manuelaag99@gmail.com"
+};
+
+const PROJECTS = [
+  { title: "Multimedia Manager", subtitle: "2024 - 2026, en agencia publicitaria",
+    description: "Post-producción, Motion Graphics, Búsqueda y Selección de Apoyo Visual y Auditivo, uso de IA para necesidades más específicas de clientes; ocasionalmente pre-producción y planeación. Empecé asistiendo en el departamento y acabé siendo todo el departamento. Videos cortos y de media duración para más de 15 clientes del sector inmobiliario. Algunos videos muestra aquí.",
+    tags: ["Motion Graphics", "Edición", "Musicalización", "Apoyo audiovisual", "Videos cortos para redes sociales"],
+    videos: ["https://youtube.com/shorts/7418JZJPcfE", "https://youtube.com/shorts/twAUqLfHCvo", "https://youtube.com/shorts/t93ylw0Ej64", "https://youtube.com/shorts/vyroK6Ghiew", "https://youtube.com/shorts/h-xstcafwdc"] },
+  { title: "Animador de stop-motion más avanzado", subtitle: "2025",
+    description: "He continuado haciendo stop-motion, aprendiendo más sobre técnica; es algo que abarca muchísimo tiempo de filmar y editar, pero, cuando encuentro el tiempo libre, me gusta hacer proyectos, así sean breves, solo para aprender y hacer algo que se vea impresionante.",
+    tags: ["Animación stop-motion", "Escritura", "Storyboarding", "Pre-producción", "Filmación", "Edición", "Musicalización"],
+    videos: ["https://www.youtube.com/watch?v=rXKEE3qyeGs", "https://www.youtube.com/watch?v=b6_kbP1gkNQ", "https://www.youtube.com/shorts/2KLZwR1XdBE", "https://www.youtube.com/watch?v=o7Lb1c5OB4g", "https://www.youtube.com/shorts/pxAU5WEY0EQ"] },
+  { title: "Creador de contenido bilingüe en Youtube - Canal en Español", subtitle: "2024 a la actualidad, con 2 canales diferentes",
+    description: "Sabiendo que me gusta escribir, planificar, filmar, hablar en cámara, y editar, y ya teniendo algo más de confianza en mis habilidades técnicas y expresivas, regresé a hacer videos en el canal que había iniciado en 2020; publiqué algunos videos hablando sobre películas y series, que acabaron teniendo muy buena recepción. [Aquí mi canal](https://www.youtube.com/@Manuyoutube).",
+    tags: ["Edición", "Musicalización", "Apoyo audiovisual", "Escritura", "Pre-producción", "Filmación"],
+    videos: ["https://www.youtube.com/watch?v=EljfJPbmRJM", "https://www.youtube.com/watch?v=dAv8iVRqaIM", "https://www.youtube.com/watch?v=wdjQ99gRqwI"] },
+  { title: "Creador de contenido bilingüe en Youtube - Canal en Inglés", subtitle: "2024 a la actualidad, con 2 canales diferentes",
+    description: "A finales de 2025, decidí emprender un canal en inglés, con contenido mucho más frecuente, tanto de corta como de media y larga duración, enfocado en el área de cómics y superhéroes. [Aquí mi canal](https://www.youtube.com/@spidermanu_yt).",
+    tags: ["Edición", "Musicalización", "Apoyo audiovisual", "Escritura", "Pre-producción", "Filmación", "Videos cortos para redes sociales"],
+    videos: ["https://www.youtube.com/watch?v=xfeqydTC2uQ", "https://www.youtube.com/watch?v=5KnUfKfRtD4", "https://www.youtube.com/watch?v=BNJro24_BgI"] },
+  { title: "Stop-motion de 40 minutos", subtitle: "Con LEGO, como proyecto final de la Universidad en 2023",
+    description: "A lo largo de 6 meses, planeé, escribí, diseñé los “sets”, tomé fotografías, edité y finalicé esta pequeña película “documental” experimental semi-autobiográfica, primordialmente animando LEGO en Stop-Motion, “Construyendo mi casa”. Tiene varios glitches y errores que hubiera cachado con un poco más de tiempo, pero, ¿40 minutos de stop-motion en 6 meses mientras estoy yendo a la universidad? Creo que dentro de lo que cabe, salió bastante bien. Video disponible aquí.",
+    tags: ["Animación stop-motion", "Escritura", "Storyboarding", "Pre-producción", "Filmación", "Edición", "Musicalización"],
+    videos: ["https://youtu.be/zSbCqfm_Ixw"] },
+  { title: "Post-producción para la UNID y U-ERRE", subtitle: "2022-2023, con Numen Media",
+    description: "Contacté a Numen Media sobre un proyecto que escuché que estaban realizando, y durante 3 meses colaboré en el mismo: en este, se estaban realizando un total de 500 videos para la U-ERRE y la UNID, todos cápsulas educativas al estilo de las que yo ya conocía y ya había tenido experiencia editando. Y el trabajo en sí consistía en lo mismo; limpiar, recortar, hacer que se viera bien, y agregar recursos visuales y auditivos para complementar. Me tocó hacer 15 videos en total.",
+    tags: ["Motion Graphics", "Edición", "Musicalización", "Apoyo audiovisual"],
+    videos: ["https://www.youtube.com/watch?v=o_jC4KeBvL4"] },
+  { title: "Post-producción de 150+ videos en Pa'l Norte 2022", subtitle: "2022, para 4 grupos de prensa",
+    description: "Colaboré con 4 grupos de prensa en la edición de 2022 del festival Pa'l Norte (Monterrey Rock, Festivales México, Rock en México, y Monterrey Live Music); ellos realizaban entrevistas a varios artistas y grupos, incluyendo a los integrantes de Simple Plan, de Caballo Dorado, Efelante, Esteman, y muchos otros. Al terminar unas 4 o 5 entrevistas, me pasaban la tarjeta de memoria, yo pasaba los videos a otra memoria, y usaba Adobe Premiere Pro para recortar, agregar recursos visuales de identificación, recortar y añadir intros y outros, musicalizar, y exportar con distintas dimensiones para las diferentes redes sociales. Aquí un reel de las entrevistas.",
+    tags: ["Edición", "Musicalización", "Videos cortos para redes sociales"],
+    videos: ["https://www.youtube.com/watch?v=1xvo_RxvC0U"] },
+  { title: "Creación de contenido para el CVA", subtitle: "2022, para servicio social",
+    description: "Como practicante en servicio social, me inscribí para crear contenido audiovisual promocional para cursos educativos de una variedad de temas, del Centro Virtual de Aprendizaje. Esto involucró leer los programas de los cursos, y con base en ello buscar material y estructurarlo de manera que fuese simultáneamente informativo y publicitario. Puse en práctica cuestiones básicas de edición con las que ya estaba familiar, pero pude además estirar músculos creativos nuevos, pues la manera de crear contenido promocional es distinta a la de contenido didáctico/educativo, narrativo, o documental (que son los tipos de video con los que más familiar estaba previamente). Adjunto aquí algunos ejemplos de estos videos y enlazo [aquí](https://drive.google.com/drive/folders/1HCQhy1iM0uGU4dFICEwy-Ov34WekzS1L?usp=sharing) una carpeta con todos los videos promocionales.",
+    tags: ["Edición", "Musicalización", "Apoyo audiovisual"],
+    videos: ["https://www.youtube.com/watch?v=kX2OAFpDo7A", "https://www.youtube.com/watch?v=JLnfx4SD4XA", "https://www.youtube.com/watch?v=CjCETXIY__k"] },
+  { title: "Creación de contenido para EGADE Business School", subtitle: "2021-2022, como practicante",
+    description: "Trabajé como practicante durante 1 año para la EGADE Business School en el departamento de Innovación Educativa, participando en la producción de una variedad de videos, desde la edición de seminarios o webinars pregrabados por sesiones de Zoom, hasta la supervisión de sesiones de grabación y post-producción de las mismas como cápsulas educativas para cursos online de la EGADE. Revisar grabaciones, limpiar audio, recortar, remover la pantalla verde y corregir el color, y finalmente conseguir apoyo audiovisual. Posteriormente hacía otros recursos gráficos como diagramas/animaciones en Adobe After Effects. Aquí se puede ver un breve reel incluyendo fragmentos de las cápsulas.",
+    tags: ["Motion Graphics", "Edición", "Musicalización", "Apoyo audiovisual"],
+    videos: ["https://www.youtube.com/watch?v=9A4EWDorw2M"] },
+  { title: "Post-producción en Tec Talent 2021", subtitle: "2021, de más de 20 videos, para Katartico",
+    description: "Apliqué para una búsqueda de editores por parte de Katartico para la edición de 2021 del concurso Tec Talent. Dadas las circunstancias de la cuarentena, este concurso iba a realizarse online, y mucho de él sería una transmisión en vivo, pero se necesitaba editar material para ser emitido durante la transmisión. Así pues, se nos asignaron entre 20 y 25 videos a cada quien, presentando a participantes, y, conforme pasaban las rondas, integrando interacciones con jueces. Esencialmente recibíamos material y teníamos que hacer la post-producción para que al publicarse se vieran y escucharan videos limpios. Adjunto aquí uno de los últimos videos que me tocó editar, y [aquí](https://www.facebook.com/VibrArtFestival/reels/) se pueden ver los videos de la edición de 2021 del concurso, dentro de los cuales están los que yo edité, pero muy abajo, en 2021.",
+    tags: ["Motion Graphics", "Edición", "Musicalización", "Apoyo audiovisual"],
+    videos: ["https://www.youtube.com/watch?v=JDXIM1gLOm0"] },
+  { title: "Cortometrajes curriculares y extra-curriculares", subtitle: "Entre 2018 y 2023, 100% con trabajo voluntario",
+    description: "Desde 2018 que ingresé a la carrera profesional, de Licenciado en Comunicación y Medios Digitales, participé en una variedad de cortometrajes, de repente en escritura, de repente en edición, de repente en producción, una que otra vez en actuación, y una que otra vez en dirección. Estos años me permitieron experimentar esencialmente todo aspecto regular de la producción de cortometrajes, así como en general la noción de trabajar en equipo, y gestionar y balancear intereses, habilidades, y recursos.",
+    tags: ["Escritura", "Storyboarding", "Pre-producción", "Filmación", "Edición", "Musicalización", "Dirección"],
+    videos: ["https://www.youtube.com/watch?v=nO7MpB8UWmM", "https://www.youtube.com/watch?v=z8A_BdnbASA", "https://www.youtube.com/watch?v=oFt4-iJII30", "https://www.youtube.com/watch?v=6j8hlIN_8H8", "https://www.youtube.com/watch?v=4V-wSkWIO48"] },
+  { title: "Video-ensayos en Youtube", subtitle: "2020-2022, sobre temas de interés personal",
+    description: "Iniciando la cuarentena en 2020, de nuevo tuve ganas de entrarle a Youtube, y decidí hacer video-ensayos relativamente extensos, hablando sobre artes y humanidades. Yo había visto video-ensayos desde hace tiempo en la plataforma, hablando sobre películas y series y temas socioculturales y políticos, y me gustó el formato como ejercicio, así que hice algunos videos haciendo análisis de películas y otros sobre temas sociopolíticos. En ambos casos me tocó poner en práctica una variedad de habilidades, desde planificación, investigación, lectura, escritura, hasta la grabación y edición, involucrando el uso de material externo y/o creado por mí para complementar el discurso.",
+    tags: ["Escritura", "Pre-producción", "Filmación", "Edición", "Musicalización"],
+    videos: ["https://www.youtube.com/watch?v=DbblOD1hbUU", "https://www.youtube.com/watch?v=DcG99QWiQks", "https://www.youtube.com/watch?v=SDx7AjL0gNY", "https://www.youtube.com/watch?v=BeNotRSzQX4", "https://www.youtube.com/watch?v=DFXp4B4Qfno"] },
+  { title: "Montajes audiovisuales", subtitle: "2019-2022",
+    description: "Antes de meterme a hacer producciones propias en el campo, algo que me sirvió bastante para practicar las habilidades que más adelante serían conocimiento de post-producción fue hacer ediciones o montajes con algunas películas populares que conocía bien. Vi que otras personas en Youtube hacían videos de ese tipo, así que de repente tomaba iniciativa y los hacía yo también. También hice el ejercicio de montaje como tráiler. Y un proyecto del que estoy especialmente orgulloso, por su complejidad y la relativa rapidez con la que lo hice, fue una versión de los créditos finales de Avengers: Endgame con la franquicia de X-Men, teniendo que identificar y acomodar material de casi 10 películas y animar las firmas de varios actores, para un video corto y que en teoría es simple. Adjunto algunos montajes aquí.",
+    tags: ["Edición", "Musicalización", "Apoyo audiovisual"],
+    videos: ["https://www.youtube.com/watch?v=4aW1R9O5poY", "https://www.youtube.com/watch?v=ayzKIgtNdZs", "https://www.youtube.com/watch?v=PCIU5ul23iA", "https://www.youtube.com/watch?v=oSZc9nHWI0Y", "https://www.youtube.com/watch?v=Ufil3IWkAgA"] },
+  { title: "Animación de stop-motion en mi adolescencia", subtitle: "2014-2019",
+    description: "Cuando apenas comenzaba mi descubrimiento de que me gustaba la producción y edición de video, las primeras cosas elaboradas que realizaba eran videos stop-motion con Lego. La mayoría de estas animaciones se perdieron en canales de Youtube borrados, pero estos dos, los últimos dos que hice, siguen siendo para mí una muestra de que se pueden lograr animaciones muy complejas y dinámicas. Esta experiencia me enseñó no solo lo básico de edición de video, sino también de edición de fotografía, y los principios básicos de animación. Asimismo, aprendí sobre paciencia, planificación, y gestión de tiempo, las cuales son esenciales, me daría cuenta tiempo después, para la producción audiovisual.",
+    tags: ["Animación stop-motion", "Storyboarding", "Pre-producción", "Filmación", "Edición", "Musicalización"],
+    videos: ["https://www.youtube.com/watch?v=xY9Eeyb8C_w", "https://www.youtube.com/watch?v=8HmbFUm3__0"] }
+];
+/* English version of each project, in the SAME ORDER as PROJECTS above.
+   To add a link inside a paragraph, write [text](https://link) */
+const EN = [
+  { title: "Multimedia Manager", subtitle: "2024 - 2026, at an advertising agency",
+    description: "Post-production, Motion Graphics, searching for and selecting visual and audio support material, use of AI for more specific client needs; occasionally pre-production and planning. I started out assisting in the department and ended up being the entire department. Short and medium-length videos for more than 15 clients in the real estate sector. Some sample videos here.",
+    tags: ["Motion Graphics", "Editing", "Music", "Audiovisual Support", "Short-Form Social Videos"] },
+  { title: "Advanced Stop-Motion Animator", subtitle: "2025",
+    description: "I’ve kept making stop-motion and learning more about technique; it takes an enormous amount of time to film and edit, but whenever I find free time, I like to make projects, even short ones, just to learn and make something that looks impressive.",
+    tags: ["Stop-Motion Animation", "Writing", "Storyboarding", "Pre-production", "Filming", "Editing", "Music"] },
+  { title: "Bilingual YouTube Content Creator - Spanish Channel", subtitle: "2024 to present, across 2 different channels",
+    description: "Knowing that I enjoy writing, planning, filming, talking on camera, and editing, and with a bit more confidence in my technical and expressive skills, I went back to making videos on the channel I had started in 2020; I published some videos about movies and series that ended up being very well received. [Here is my channel](https://www.youtube.com/@Manuyoutube).",
+    tags: ["Editing", "Music", "Audiovisual Support", "Writing", "Pre-production", "Filming"] },
+  { title: "Bilingual YouTube Content Creator - English Channel", subtitle: "2024 to present, across 2 different channels",
+    description: "In late 2025, I decided to start an English-language channel with much more frequent content, short, medium and long-form, focused on comics and superheroes. [Here is my channel](https://www.youtube.com/@spidermanu_yt).",
+    tags: ["Editing", "Music", "Audiovisual Support", "Writing", "Pre-production", "Filming", "Short-Form Social Videos"] },
+  { title: "40-Minute Stop-Motion Film", subtitle: "Made with LEGO, as my final university project in 2023",
+    description: "Over 6 months, I planned, wrote, designed the “sets,” took the photographs, edited and finished this small experimental, semi-autobiographical “documentary” film, mainly animating LEGO in stop-motion: “Construyendo mi casa” (“Building My House”). It has several glitches and mistakes I would have caught with a bit more time, but 40 minutes of stop-motion in 6 months while attending university? I think, all things considered, it turned out pretty well. Video available here.",
+    tags: ["Stop-Motion Animation", "Writing", "Storyboarding", "Pre-production", "Filming", "Editing", "Music"] },
+  { title: "Post-Production for UNID and U-ERRE", subtitle: "2022-2023, with Numen Media",
+    description: "I contacted Numen Media about a project I’d heard they were working on, and for 3 months I collaborated on it: a total of 500 videos were being produced for U-ERRE and UNID, all educational capsules in the style I already knew and had experience editing. The work itself was the same: cleaning up, trimming, making it look good, and adding visual and audio resources to complement. I worked on 15 videos in total.",
+    tags: ["Motion Graphics", "Editing", "Music", "Audiovisual Support"] },
+  { title: "Post-Production of 150+ Videos at Pa'l Norte 2022", subtitle: "2022, for 4 press groups",
+    description: "I worked with 4 press groups on the 2022 edition of the Pa'l Norte festival (Monterrey Rock, Festivales México, Rock en México, and Monterrey Live Music); they conducted interviews with many artists and bands, including members of Simple Plan, Caballo Dorado, Efelante, Esteman, and many others. After every 4 or 5 interviews, they would hand me the memory card, I would copy the videos to another drive, and I used Adobe Premiere Pro to trim, add identification graphics, add intros and outros, add music, and export in different dimensions for the various social networks. Here is a reel of the interviews.",
+    tags: ["Editing", "Music", "Short-Form Social Videos"] },
+  { title: "Content Creation for the CVA", subtitle: "2022, for community service hours",
+    description: "As a service-learning intern, I signed up to create promotional audiovisual content for educational courses on a variety of topics at the Centro Virtual de Aprendizaje (Virtual Learning Center). This involved reading the course syllabi, and based on them finding material and structuring it to be both informative and promotional. I put into practice basic editing skills I was already familiar with, but I also got to stretch new creative muscles, since making promotional content is different from making instructional, narrative, or documentary content (the types of video I was most familiar with before). I’m including some examples of these videos here, and linking a folder with all the promotional videos [here](https://drive.google.com/drive/folders/1HCQhy1iM0uGU4dFICEwy-Ov34WekzS1L?usp=sharing).",
+    tags: ["Editing", "Music", "Audiovisual Support"] },
+  { title: "Content Creation for EGADE Business School", subtitle: "2021-2022, as an intern",
+    description: "I worked as an intern for 1 year at EGADE Business School in the Educational Innovation department, taking part in producing a variety of videos, from editing pre-recorded seminars or webinars from Zoom sessions, to supervising recording sessions and post-producing them as educational capsules for EGADE’s online courses. This meant reviewing recordings, cleaning up audio, trimming, removing the green screen and color correcting, and finally finding audiovisual support material. Afterward I made other graphic resources such as diagrams and animations in Adobe After Effects. Here you can see a short reel including excerpts from the capsules.",
+    tags: ["Motion Graphics", "Editing", "Music", "Audiovisual Support"] },
+  { title: "Post-Production at Tec Talent 2021", subtitle: "2021, 20+ videos, for Katartico",
+    description: "I applied to a call for editors from Katartico for the 2021 edition of the Tec Talent competition. Given the circumstances of the quarantine, this competition was going to take place online, and much of it would be a live broadcast, but material needed to be edited to be aired during the broadcast. So each of us was assigned between 20 and 25 videos, introducing participants and, as the rounds went on, including interactions with judges. Essentially we received footage and had to do the post-production so that the published videos looked and sounded clean. I’m including here one of the last videos I edited, and [here](https://www.facebook.com/VibrArtFestival/reels/) you can see the videos from the 2021 edition of the competition, which include the ones I edited, but way down, in 2021.",
+    tags: ["Motion Graphics", "Editing", "Music", "Audiovisual Support"] },
+  { title: "Curricular and Extracurricular Short Films", subtitle: "Between 2018 and 2023, 100% volunteer work",
+    description: "Since 2018, when I began my bachelor’s degree in Communication and Digital Media, I took part in a variety of short films, sometimes in writing, sometimes in editing, sometimes in production, occasionally in acting, and occasionally in directing. These years let me experience essentially every regular aspect of short film production, as well as the general idea of working in a team, and managing and balancing interests, skills, and resources.",
+    tags: ["Writing", "Storyboarding", "Pre-production", "Filming", "Editing", "Music", "Directing"] },
+  { title: "Video Essays on YouTube", subtitle: "2020-2022, on topics of personal interest",
+    description: "When the quarantine began in 2020, I once again felt like getting into YouTube, and decided to make relatively long video essays about the arts and humanities. I had been watching video essays on the platform for a while, about movies and series and sociocultural and political topics, and I liked the format as an exercise, so I made some videos analyzing films and others on sociopolitical topics. In both cases I got to put a variety of skills into practice, from planning, research, reading and writing, to filming and editing, using external material and/or material I created to complement the narration.",
+    tags: ["Writing", "Pre-production", "Filming", "Editing", "Music"] },
+  { title: "Audiovisual Montages", subtitle: "2019-2022",
+    description: "Before I started making my own productions in the field, something that helped me a lot in practicing the skills that would later become post-production know-how was making edits or montages with some popular films I knew well. I saw that other people on YouTube made videos like that, so every now and then I took the initiative and made them too. I also did the exercise of cutting a montage as a trailer. And one project I’m especially proud of, because of its complexity and how quickly I made it, was a version of the Avengers: Endgame end credits with the X-Men franchise, which meant identifying and arranging footage from almost 10 films and animating the signatures of several actors, for a short video that is supposed to be simple. I’m including some montages here.",
+    tags: ["Editing", "Music", "Audiovisual Support"] },
+  { title: "Stop-Motion Animation in My Teens", subtitle: "2014-2019",
+    description: "When I was just starting to discover that I liked video production and editing, the first elaborate things I made were stop-motion videos with LEGO. Most of these animations were lost with deleted YouTube channels, but these two, the last two I made, are still for me proof that very complex and dynamic animations can be achieved. This experience taught me not only the basics of video editing, but also photo editing and the basic principles of animation. I also learned about patience, planning, and time management, which, as I realized later, are essential for audiovisual production.",
+    tags: ["Stop-Motion Animation", "Storyboarding", "Pre-production", "Filming", "Editing", "Music"] }
+];
+
+/* Labels used around the page */
+const T = {
+  es: { tagline: "Productor y creador de toda la vida", contact: "Contacto", contactTitle: "Trabajemos juntos", contactLine: "Escríbeme para hablar de edición de video, motion graphics o creación de contenido.", open: "Abrir video en una pestaña nueva", video: "Video", role: "Editor de video" },
+  en: { tagline: "Lifelong producer and creator", contact: "Contact", contactTitle: "Let’s work together", contactLine: "Reach out about video editing, motion graphics, or content creation.", open: "Open video in a new tab", video: "Video", role: "Video Editor" }
+};
+let LANG = "es";
+/* ===================== end of editable block ===================== */
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function embedFor(url){
+  if (!url) return null;
+  let m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return { kind: "iframe", src: "https://www.youtube-nocookie.com/embed/" + m[1] };
+  m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([\w]+))?/);
+  if (m) return { kind: "iframe", src: "https://player.vimeo.com/video/" + m[1] + (m[2] ? "?h=" + m[2] : "") };
+  m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/);
+  if (m) return { kind: "iframe", src: "https://drive.google.com/file/d/" + m[1] + "/preview" };
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) return { kind: "video", src: url };
+  return null;
+}
+
+function buildVideo(p){
+  const box = el("div", "video");
+  const e = embedFor(p.video);
+  if (!e){
+    const empty = el("div", "empty");
+    empty.innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>';
+    empty.appendChild(el("span", null, "Add a video link to this project"));
+    box.appendChild(empty);
+    return box;
+  }
+  if (e.kind === "iframe"){
+    const f = document.createElement("iframe");
+    f.src = e.src; f.title = p.title + " video"; f.loading = "lazy"; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    box.appendChild(f);
+  } else {
+    const v = document.createElement("video");
+    v.src = e.src; v.controls = true; v.preload = "metadata"; v.playsInline = true;
+    box.appendChild(v);
+  }
+  return box;
+}
+
+function buildProject(p){
+  const art = el("article", "project");
+  const text = el("div");
+  text.appendChild(el("h3", null, p.title));
+  if (p.subtitle) text.appendChild(el("p", "sub", p.subtitle));
+  if (p.description){ const d = el("p", "desc"); richText(d, p.description); text.appendChild(d); }
+  if (p.tags && p.tags.length){
+    const ul = el("ul", "tags");
+    p.tags.forEach(t => ul.appendChild(el("li", null, t)));
+    text.appendChild(ul);
+  }
+  const media = el("div");
+  const vids = p.videos || (p.video ? [p.video] : []);
+  const holder = el("div");
+  const picks = [];
+  const link = el("a", "watch", T[LANG].open);
+  link.target = "_blank"; link.rel = "noopener";
+  function show(i){
+    holder.replaceChildren(buildVideo({ title: p.title, video: vids[i] }));
+    if (vids[i]) link.href = vids[i];
+    picks.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  }
+  media.appendChild(holder);
+  if (vids.length > 1){
+    const bar = el("div", "picker");
+    vids.forEach((u, i) => {
+      const b = el("button", null, T[LANG].video + " " + (i + 1));
+      b.type = "button"; b.onclick = () => show(i);
+      picks.push(b); bar.appendChild(b);
+    });
+    media.appendChild(bar);
+  }
+  if (vids.length) media.appendChild(link);
+  show(0);
+  art.appendChild(text);
+  art.appendChild(media);
+  return art;
+}
+
+function richText(parent, s){
+  const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+  let last = 0, m;
+  while ((m = re.exec(s))){
+    parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+    const a = document.createElement("a");
+    a.href = m[2]; a.textContent = m[1]; a.target = "_blank"; a.rel = "noopener";
+    parent.appendChild(a);
+    last = re.lastIndex;
+  }
+  parent.appendChild(document.createTextNode(s.slice(last)));
+}
+
+(function init(){
+  document.getElementById("navName").textContent = SITE.name;
+  document.getElementById("heroName").textContent = SITE.name;
+  document.getElementById("heroLine").textContent = SITE.tagline;
+  document.getElementById("contactLine").textContent = SITE.contactLine;
+  const btn = document.getElementById("contactBtn");
+  btn.textContent = SITE.email; btn.href = "mailto:" + SITE.email;
+  document.title = SITE.name + " – Video Editor";
+
+  const root = document.getElementById("eras");
+  const setText = (id, v) => { document.getElementById(id).textContent = v; };
+  function render(){
+    const t = T[LANG];
+    document.documentElement.lang = LANG;
+    setText("heroLine", t.tagline); setText("contactLine", t.contactLine);
+    setText("contactTitle", t.contactTitle); setText("navContact", t.contact);
+    document.title = SITE.name + " – " + t.role;
+    root.replaceChildren();
+    PROJECTS.forEach((p, i) => root.appendChild(buildProject(LANG === "en" && EN[i] ? Object.assign({}, p, EN[i]) : p)));
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === LANG)));
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+    LANG = b.dataset.l;
+    try { localStorage.setItem("lang", LANG); } catch (e) {}
+    render();
+  }));
+  try { const s = localStorage.getItem("lang"); if (s === "en" || s === "es") LANG = s; } catch (e) {}
+  render();
+})();
+</script>
+</body>
+</html>
